@@ -1,0 +1,494 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Meme Generator</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Impact&display=swap" rel="stylesheet">
+  <style>
+    * {
+      box-sizing: border-box;
+    }
+    body {
+      margin: 0;
+      padding: 20px;
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+      min-height: 100vh;
+      color: #e8e8e8;
+    }
+    .container {
+      max-width: 700px;
+      margin: 0 auto;
+    }
+    h1 {
+      text-align: center;
+      font-size: 2.2rem;
+      margin-bottom: 24px;
+      background: linear-gradient(90deg, #e94560, #ff6b6b);
+      -webkit-background-clip: text;
+      -webkit-text-fill-color: transparent;
+      background-clip: text;
+    }
+    .upload-zone {
+      border: 3px dashed #e94560;
+      border-radius: 12px;
+      padding: 40px;
+      text-align: center;
+      margin-bottom: 24px;
+      background: rgba(233, 69, 96, 0.08);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .upload-zone:hover {
+      background: rgba(233, 69, 96, 0.15);
+      border-color: #ff6b6b;
+    }
+    .upload-zone.has-image {
+      padding: 16px;
+    }
+    .upload-zone p {
+      margin: 0;
+      color: #a0a0a0;
+      font-size: 1rem;
+    }
+    input[type="file"] {
+      display: none;
+    }
+    .controls {
+      background: rgba(255, 255, 255, 0.06);
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+    }
+    .controls label {
+      display: block;
+      margin-bottom: 6px;
+      font-size: 0.9rem;
+      color: #b0b0b0;
+    }
+    .controls input[type="text"] {
+      width: 100%;
+      padding: 12px 16px;
+      font-size: 1rem;
+      border: 2px solid #333;
+      border-radius: 8px;
+      background: #1a1a2e;
+      color: white;
+      margin-bottom: 16px;
+    }
+    .controls input[type="text"]::placeholder {
+      color: #666;
+    }
+    .controls input[type="text"]:focus {
+      outline: none;
+      border-color: #e94560;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      margin-bottom: 16px;
+    }
+    .slider-row input[type="range"] {
+      flex: 1;
+      height: 6px;
+      -webkit-appearance: none;
+      appearance: none;
+      background: #333;
+      border-radius: 3px;
+    }
+    .slider-row input[type="range"]::-webkit-slider-thumb {
+      -webkit-appearance: none;
+      width: 18px;
+      height: 18px;
+      background: #e94560;
+      border-radius: 50%;
+      cursor: pointer;
+    }
+    .slider-value {
+      min-width: 36px;
+      font-weight: 600;
+      color: #e94560;
+    }
+    .canvas-wrapper {
+      background: #0d0d14;
+      border-radius: 12px;
+      padding: 20px;
+      margin-bottom: 20px;
+      overflow: auto;
+    }
+    #memeCanvas {
+      display: block;
+      max-width: 100%;
+      height: auto;
+      border-radius: 8px;
+      cursor: grab;
+    }
+    .btn-row {
+      display: flex;
+      gap: 12px;
+      flex-wrap: wrap;
+    }
+    button {
+      padding: 12px 24px;
+      font-size: 1rem;
+      font-weight: 600;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+    .btn-primary {
+      background: linear-gradient(135deg, #e94560, #ff6b6b);
+      color: white;
+    }
+    .btn-primary:hover {
+      transform: translateY(-2px);
+      box-shadow: 0 4px 12px rgba(233, 69, 96, 0.4);
+    }
+    .btn-secondary {
+      background: #333;
+      color: white;
+    }
+    .btn-secondary:hover {
+      background: #444;
+    }
+    .controls-hidden {
+      display: none;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>🎭 Meme Generator</h1>
+    
+    <div class="upload-zone" id="uploadZone">
+      <input type="file" id="imageInput" accept="image/*">
+      <p id="uploadText">Click or drag an image here to use as template</p>
+    </div>
+
+    <div class="controls controls-hidden" id="controls">
+      <label for="topText">Top text</label>
+      <input type="text" id="topText" placeholder="Enter top text...">
+      
+      <label for="bottomText">Bottom text</label>
+      <input type="text" id="bottomText" placeholder="Enter bottom text...">
+      
+      <label>Text size</label>
+      <div class="slider-row">
+        <input type="range" id="fontSize" min="12" max="120" value="48">
+        <span class="slider-value" id="fontSizeValue">48</span>
+      </div>
+
+      <label>Border thickness</label>
+      <div class="slider-row">
+        <input type="range" id="borderWidth" min="1" max="8" value="3">
+        <span class="slider-value" id="borderWidthValue">3</span>
+      </div>
+
+      <div class="btn-row" style="margin-top: 16px;">
+        <button class="btn-primary" id="downloadBtn">⬇ Download Meme</button>
+        <button class="btn-secondary" id="clearBtn">Clear Text</button>
+      </div>
+    </div>
+
+    <div class="canvas-wrapper" id="canvasWrapper">
+      <canvas id="memeCanvas"></canvas>
+    </div>
+  </div>
+
+  <script>
+    const uploadZone = document.getElementById('uploadZone');
+    const imageInput = document.getElementById('imageInput');
+    const uploadText = document.getElementById('uploadText');
+    const controls = document.getElementById('controls');
+    const canvasWrapper = document.getElementById('canvasWrapper');
+    const canvas = document.getElementById('memeCanvas');
+    const ctx = canvas.getContext('2d');
+    const topTextInput = document.getElementById('topText');
+    const bottomTextInput = document.getElementById('bottomText');
+    const fontSizeSlider = document.getElementById('fontSize');
+    const fontSizeValue = document.getElementById('fontSizeValue');
+    const borderWidthSlider = document.getElementById('borderWidth');
+    const borderWidthValue = document.getElementById('borderWidthValue');
+    const downloadBtn = document.getElementById('downloadBtn');
+    const clearBtn = document.getElementById('clearBtn');
+
+    let image = null;
+    const maxWidth = 600;
+    let topTextPos = null;
+    let bottomTextPos = null;
+    let dragging = null;
+
+    uploadZone.addEventListener('click', () => imageInput.click());
+
+    uploadZone.addEventListener('dragover', (e) => {
+      e.preventDefault();
+      uploadZone.style.borderColor = '#ff6b6b';
+    });
+
+    uploadZone.addEventListener('dragleave', () => {
+      uploadZone.style.borderColor = '#e94560';
+    });
+
+    uploadZone.addEventListener('drop', (e) => {
+      e.preventDefault();
+      uploadZone.style.borderColor = '#e94560';
+      const file = e.dataTransfer.files[0];
+      if (file && file.type.startsWith('image/')) {
+        loadImage(file);
+      }
+    });
+
+    imageInput.addEventListener('change', (e) => {
+      const file = e.target.files[0];
+      if (file) loadImage(file);
+    });
+
+    function loadImage(file) {
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        const img = new Image();
+        img.onload = () => {
+          image = img;
+          uploadText.textContent = 'Image loaded! Add your text below.';
+          uploadZone.classList.add('has-image');
+          controls.classList.remove('controls-hidden');
+          topTextPos = null;
+          bottomTextPos = null;
+          renderMeme();
+        };
+        img.src = e.target.result;
+      };
+      reader.readAsDataURL(file);
+    }
+
+    function renderMeme() {
+      if (!image) return;
+
+      let width = image.width;
+      let height = image.height;
+      if (width > maxWidth) {
+        height = (height * maxWidth) / width;
+        width = maxWidth;
+      }
+
+      canvas.width = width;
+      canvas.height = height;
+
+      ctx.drawImage(image, 0, 0, width, height);
+
+      const fontSize = parseInt(fontSizeSlider.value);
+      const borderWidth = parseInt(borderWidthSlider.value);
+      ctx.font = `bold ${fontSize}px Impact, Arial Black, sans-serif`;
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'top';
+
+      const padding = 12;
+      const topText = topTextInput.value.trim();
+      const bottomText = bottomTextInput.value.trim();
+
+      if (!topTextPos) {
+        topTextPos = { x: width / 2, y: padding };
+      }
+      if (!bottomTextPos) {
+        bottomTextPos = { x: width / 2, y: height - padding };
+      }
+
+      if (topText) {
+        ctx.textBaseline = 'top';
+        drawTextWithBorder(ctx, topText, topTextPos.x, topTextPos.y, width, fontSize, borderWidth);
+      }
+      if (bottomText) {
+        ctx.textBaseline = 'bottom';
+        drawTextWithBorder(ctx, bottomText, bottomTextPos.x, bottomTextPos.y, width, fontSize, borderWidth);
+      }
+    }
+
+    function drawTextWithBorder(ctx, text, x, y, maxWidth, fontSize, borderWidth) {
+      ctx.strokeStyle = 'black';
+      ctx.lineWidth = borderWidth;
+      ctx.lineJoin = 'round';
+      ctx.miterLimit = 2;
+
+      const metrics = getTextMetrics(ctx, text, maxWidth - 40, fontSize);
+      const lines = metrics.lines;
+      const lineHeight = metrics.lineHeight;
+
+      lines.forEach((line, i) => {
+        const lineY = ctx.textBaseline === 'top' 
+          ? y + i * lineHeight 
+          : y - (lines.length - 1 - i) * lineHeight;
+        
+        ctx.strokeText(line, x, lineY);
+        ctx.fillStyle = 'white';
+        ctx.fillText(line, x, lineY);
+      });
+    }
+
+    function getTextMetrics(ctx, text, maxWidth, fontSize) {
+      const lines = wrapText(ctx, text, maxWidth);
+      const lineHeight = fontSize * 1.2;
+      let maxLineWidth = 0;
+
+      for (const line of lines) {
+        const width = ctx.measureText(line).width;
+        if (width > maxLineWidth) maxLineWidth = width;
+      }
+
+      const height = lines.length * lineHeight;
+      return { lines, lineHeight, maxLineWidth, height };
+    }
+
+    function wrapText(ctx, text, maxWidth) {
+      const words = text.split(' ');
+      const lines = [];
+      let currentLine = '';
+
+      for (const word of words) {
+        const testLine = currentLine ? `${currentLine} ${word}` : word;
+        const metrics = ctx.measureText(testLine);
+        if (metrics.width > maxWidth && currentLine) {
+          lines.push(currentLine);
+          currentLine = word;
+        } else {
+          currentLine = testLine;
+        }
+      }
+      if (currentLine) lines.push(currentLine);
+      return lines;
+    }
+
+    function getTextBounds(ctx, text, x, y, maxWidth, fontSize, isBottom) {
+      if (!text) return null;
+      const { maxLineWidth, height } = getTextMetrics(ctx, text, maxWidth, fontSize);
+      const halfWidth = maxLineWidth / 2;
+      const top = isBottom ? (y - height) : y;
+      const bottom = top + height;
+
+      return {
+        left: x - halfWidth,
+        right: x + halfWidth,
+        top,
+        bottom
+      };
+    }
+
+    function getCanvasCoords(evt) {
+      const rect = canvas.getBoundingClientRect();
+      const scaleX = canvas.width / rect.width;
+      const scaleY = canvas.height / rect.height;
+
+      return {
+        x: (evt.clientX - rect.left) * scaleX,
+        y: (evt.clientY - rect.top) * scaleY
+      };
+    }
+
+    function hitTest(canvasX, canvasY, fontSize) {
+      if (!image) return null;
+
+      const topText = topTextInput.value.trim();
+      const bottomText = bottomTextInput.value.trim();
+      const fontSizeNum = parseInt(fontSize);
+      const canvasWidth = canvas.width;
+
+      ctx.font = `bold ${fontSizeNum}px Impact, Arial Black, sans-serif`;
+
+      if (topText && topTextPos) {
+        const boundsTop = getTextBounds(ctx, topText, topTextPos.x, topTextPos.y, canvasWidth, fontSizeNum, false);
+        if (boundsTop && canvasX >= boundsTop.left && canvasX <= boundsTop.right && canvasY >= boundsTop.top && canvasY <= boundsTop.bottom) {
+          return 'top';
+        }
+      }
+
+      if (bottomText && bottomTextPos) {
+        const boundsBottom = getTextBounds(ctx, bottomText, bottomTextPos.x, bottomTextPos.y, canvasWidth, fontSizeNum, true);
+        if (boundsBottom && canvasX >= boundsBottom.left && canvasX <= boundsBottom.right && canvasY >= boundsBottom.top && canvasY <= boundsBottom.bottom) {
+          return 'bottom';
+        }
+      }
+
+      return null;
+    }
+
+    function onCanvasMouseDown(evt) {
+      if (!image) return;
+      const { x, y } = getCanvasCoords(evt);
+      const target = hitTest(x, y, fontSizeSlider.value);
+
+      if (!target) return;
+
+      const pos = target === 'top' ? topTextPos : bottomTextPos;
+      dragging = {
+        active: target,
+        offsetX: x - pos.x,
+        offsetY: y - pos.y
+      };
+
+      canvas.style.cursor = 'grabbing';
+    }
+
+    function onCanvasMouseMove(evt) {
+      if (!dragging || !dragging.active || !image) return;
+      const { x, y } = getCanvasCoords(evt);
+
+      const margin = 10;
+      const newX = x - dragging.offsetX;
+      const newY = y - dragging.offsetY;
+
+      const clampedX = Math.min(canvas.width - margin, Math.max(margin, newX));
+      const clampedY = Math.min(canvas.height - margin, Math.max(margin, newY));
+
+      if (dragging.active === 'top') {
+        topTextPos = { x: clampedX, y: clampedY };
+      } else if (dragging.active === 'bottom') {
+        bottomTextPos = { x: clampedX, y: clampedY };
+      }
+
+      renderMeme();
+    }
+
+    function stopDragging() {
+      if (!dragging) return;
+      dragging = null;
+      canvas.style.cursor = 'grab';
+    }
+
+    canvas.addEventListener('mousedown', onCanvasMouseDown);
+    document.addEventListener('mousemove', onCanvasMouseMove);
+    document.addEventListener('mouseup', stopDragging);
+
+    [topTextInput, bottomTextInput, fontSizeSlider, borderWidthSlider].forEach(el => {
+      el.addEventListener('input', renderMeme);
+    });
+
+    fontSizeSlider.addEventListener('input', () => {
+      fontSizeValue.textContent = fontSizeSlider.value;
+    });
+
+    borderWidthSlider.addEventListener('input', () => {
+      borderWidthValue.textContent = borderWidthSlider.value;
+    });
+
+    downloadBtn.addEventListener('click', () => {
+      if (!image) return;
+      const link = document.createElement('a');
+      link.download = 'my-meme.png';
+      link.href = canvas.toDataURL('image/png');
+      link.click();
+    });
+
+    clearBtn.addEventListener('click', () => {
+      topTextInput.value = '';
+      bottomTextInput.value = '';
+      topTextPos = null;
+      bottomTextPos = null;
+      renderMeme();
+    });
+  </script>
+</body>
+</html>
